@@ -1,491 +1,451 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Battery Proration Calculator</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battery Proration Calculator</title>
 
-<style>
-
-  :root{
-    --primary:#C8102E;
-    --primary-hover:#A50D26;
-    --charcoal:#202124;
-    --charcoal-hover:#36373B;
-    --background:#F0F0F0;
-    --surface:#FFFFFF;
-    --text:#202124;
-    --muted:#62646A;
-    --border:#D5D6D8;
-  }
-
-  *{
-    box-sizing:border-box;
-  }
-
-  body{
-    font-family:-apple-system, BlinkMacSystemFont,
-      "Segoe UI", Arial, sans-serif;
-    background:var(--background);
-    color:var(--text);
-    padding:20px;
-    max-width:740px;
-    margin:auto;
-  }
-
-  /* Header */
-
-  .header{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    background:var(--charcoal);
-    color:#FFFFFF;
-    padding:20px 16px;
-    border-radius:10px 10px 0 0;
-    border-bottom:4px solid var(--primary);
-    margin-bottom:18px;
-  }
-
-  .header-title{
-    display:flex;
-    align-items:center;
-    gap:12px;
-    min-width:0;
-  }
-
-  .header h2{
-    margin:0;
-    font-size:22px;
-    font-weight:700;
-    line-height:1.25;
-  }
-
-  .battery-icon{
-    width:34px;
-    height:34px;
-    color:#FF5364;
-    flex-shrink:0;
-  }
-
-  /* Input panel */
-
-  .input-panel{
-    background:var(--surface);
-    padding:18px;
-    border:1px solid var(--border);
-    border-radius:10px;
-    margin-bottom:18px;
-    box-shadow:0 2px 6px rgba(0,0,0,0.04);
-  }
-
-  input, button{
-    font-family:inherit;
-    font-size:16px;
-    padding:12px;
-    margin-top:5px;
-    margin-bottom:15px;
-    width:100%;
-  }
-
-  label{
-    display:block;
-    margin-top:15px;
-    font-weight:600;
-    font-size:14px;
-  }
-
-  .input-panel > label:first-child{
-    margin-top:0;
-  }
-
-  input{
-    background:#FFFFFF;
-    color:var(--text);
-    border:1px solid var(--border);
-    border-radius:6px;
-    outline:none;
-    transition:border-color .15s, box-shadow .15s;
-  }
-
-  input:focus{
-    border-color:var(--primary);
-    box-shadow:0 0 0 3px rgba(200,16,46,0.10);
-  }
-
-  input::placeholder{
-    color:#76787D;
-  }
-
-  input::-webkit-outer-spin-button,
-  input::-webkit-inner-spin-button{
-    -webkit-appearance:none;
-    margin:0;
-  }
-
-  input[type="number"]{
-    -moz-appearance:textfield;
-    appearance:textfield;
-  }
-
-  /* Buttons */
-
-  button{
-    color:#FFFFFF;
-    border:none;
-    border-radius:6px;
-    cursor:pointer;
-    font-weight:600;
-    transition:background .15s;
-  }
-
-  button:focus-visible{
-    outline:3px solid #A1A1AA;
-    outline-offset:3px;
-  }
-
-  #calculateBtn{
-    background:var(--primary);
-    min-height:46px;
-    font-size:16px;
-    margin-bottom:8px;
-  }
-
-  #calculateBtn:hover{
-    background:var(--primary-hover);
-  }
-
-  #printBtn{
-    background:var(--charcoal);
-    margin-bottom:0;
-    min-height:42px;
-  }
-
-  #printBtn:hover{
-    background:var(--charcoal-hover);
-  }
-
-  .reset-btn{
-    width:auto;
-    padding:8px 12px;
-    font-size:14px;
-    margin:0;
-    background:#414247;
-    white-space:nowrap;
-    flex-shrink:0;
-  }
-
-  .reset-btn:hover{
-    background:#55565B;
-  }
-
-  /* Labor checkbox */
-
-  .option-row{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-top:-4px;
-    margin-bottom:14px;
-    font-size:14px;
-  }
-
-  .option-row input[type="checkbox"]{
-    width:17px;
-    height:17px;
-    margin:0;
-    padding:0;
-    accent-color:var(--primary);
-    cursor:pointer;
-  }
-
-  /* Battery policy */
-
-  #policySection{
-    margin-top:6px;
-    padding:18px;
-    border:1px solid var(--border);
-    border-left:4px solid var(--primary);
-    border-radius:8px;
-    background:var(--surface);
-    box-shadow:0 2px 6px rgba(0,0,0,0.04);
-  }
-
-  #policySection h4{
-    margin:0 0 10px 0;
-    color:var(--primary);
-    font-size:17px;
-    font-weight:700;
-  }
-
-  #policySection p{
-    margin:8px 0;
-    line-height:1.5;
-    font-size:14px;
-  }
-
-  #policySection ul{
-    margin:10px 0 0 18px;
-    padding:0;
-  }
-
-  #policySection li{
-    margin:8px 0;
-    line-height:1.45;
-    font-size:14px;
-  }
-
-  #policySection li::marker{
-    color:var(--primary);
-  }
-
-  hr{
-    border:0;
-    border-top:1px solid var(--border);
-    margin:22px 0;
-  }
-
-  /* Calculation results */
-
-  #resultsAnchor{
-    scroll-margin-top:16px;
-  }
-
-  #months{
-    font-size:18px;
-    margin:12px 0 8px;
-  }
-
-  #tier{
-    font-size:16px;
-    line-height:1.45;
-    margin:8px 0 14px;
-  }
-
-  #months:empty,
-  #tier:empty{
-    display:none;
-  }
-
-  .cost-box{
-    margin-top:10px;
-    padding:18px;
-    border:1px solid var(--border);
-    border-top:4px solid var(--primary);
-    border-radius:10px;
-    background:var(--surface);
-    box-shadow:0 2px 6px rgba(0,0,0,0.04);
-  }
-
-  .cost-row{
-    display:flex;
-    justify-content:space-between;
-    align-items:baseline;
-    gap:12px;
-    margin:8px 0;
-    font-size:15px;
-  }
-
-  .cost-row.spaced{
-    margin-top:18px;
-  }
-
-  .cost-value{
-    font-variant-numeric:tabular-nums;
-    white-space:nowrap;
-  }
-
-  .cost-line{
-    border-top:2px solid var(--charcoal);
-    margin:16px 0 12px;
-  }
-
-  .cost-total{
-    font-weight:700;
-    font-size:18px;
-  }
-
-  #totalDueVal{
-    color:var(--primary);
-    font-size:26px;
-    font-weight:750;
-  }
-
-  /* Footer */
-
-  .footer-note{
-    margin-top:22px;
-    padding-top:12px;
-    border-top:1px solid var(--border);
-    font-size:12px;
-    color:var(--muted);
-    text-align:center;
-    line-height:1.5;
-  }
-
-  /* Back to Top */
-
-  .back-to-top{
-    position:fixed;
-    right:16px;
-    bottom:16px;
-    width:auto;
-    padding:10px 15px;
-    font-size:14px;
-    border-radius:999px;
-    background:var(--charcoal);
-    color:#FFFFFF;
-    border:none;
-    cursor:pointer;
-    box-shadow:0 4px 12px rgba(0,0,0,0.18);
-    display:none;
-    z-index:9999;
-  }
-
-  .back-to-top:hover{
-    background:var(--charcoal-hover);
-  }
-
-  /* Mobile responsiveness */
-
-  @media (max-width:480px){
-
-    body{
-      padding:10px;
-      max-width:100%;
+  <style>
+    :root {
+      --primary: #C8102E;
+      --primary-hover: #A50D26;
+      --charcoal: #202124;
+      --charcoal-hover: #36373B;
+      --background: #F0F0F0;
+      --surface: #FFFFFF;
+      --text: #202124;
+      --muted: #62646A;
+      --border: #D5D6D8;
     }
 
-    .header{
-      padding:16px 12px;
-      gap:8px;
+    * {
+      box-sizing: border-box;
     }
 
-    .header-title{
-      gap:8px;
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--background);
+      color: var(--text);
+      padding: 20px;
+      max-width: 740px;
+      margin: auto;
     }
 
-    .header h2{
-      font-size:18px;
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--charcoal);
+      color: #FFFFFF;
+      padding: 20px 16px;
+      border-radius: 10px 10px 0 0;
+      border-bottom: 4px solid var(--primary);
+      margin-bottom: 18px;
     }
 
-    .battery-icon{
-      width:28px;
-      height:28px;
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .input-panel{
-      padding:14px;
+    .header h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1.25;
     }
 
-    input{
-      font-size:16px;
-      padding:11px;
+    .battery-icon {
+      width: 34px;
+      height: 34px;
+      color: #FF5364;
+      flex-shrink: 0;
     }
 
-    button{
-      font-size:14px;
-      padding:10px;
+    .input-panel {
+      background: var(--surface);
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
-    .reset-btn{
-      font-size:13px;
-      padding:7px 10px;
-    }
-
-    .cost-box{
-      padding:14px;
-    }
-
-    .cost-row{
-      font-size:14px;
-    }
-
-    .cost-total{
-      font-size:16px;
-    }
-
-    #totalDueVal{
-      font-size:23px;
-    }
-
-    .footer-note{
-      font-size:11px;
-    }
-
-    #policySection{
-      padding:14px;
-    }
-
-    .back-to-top{
-      font-size:13px;
-      padding:9px 12px;
-    }
-
-    .option-row{
-      font-size:14px;
-    }
-  }
-
-  /* Printer-friendly styling */
-
-  @media print{
-
-    button,
     input,
-    label,
-    .option-row,
-    .input-panel{
-      display:none;
+    button {
+      font-family: inherit;
+      font-size: 16px;
+      padding: 12px;
+      margin-top: 5px;
+      margin-bottom: 15px;
+      width: 100%;
     }
 
-    body{
-      max-width:100%;
-      background:#FFFFFF;
-      color:#000000;
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      font-size: 14px;
     }
 
-    .header{
-      background:#FFFFFF;
-      color:#000000;
-      border:none;
-      padding:0;
+    .input-panel > label:first-child {
+      margin-top: 0;
     }
 
-    .battery-icon{
-      display:none;
+    input {
+      background: #FFFFFF;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      transition: border-color .15s, box-shadow .15s;
     }
 
-    #policySection,
-    .cost-box{
-      box-shadow:none;
-      border:1px solid #CCCCCC;
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.10);
     }
 
-    #policySection h4,
-    #totalDueVal{
-      color:#000000;
+    input::placeholder {
+      color: #76787D;
     }
 
-    #policySection li::marker{
-      color:#000000;
+    input::-webkit-outer-spin-button,
+    input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
     }
 
-    .footer-note,
-    .back-to-top{
-      display:none !important;
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
     }
-  }
 
-</style>
+    button {
+      color: #FFFFFF;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background .15s;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #A1A1AA;
+      outline-offset: 3px;
+    }
+
+    #calculateBtn {
+      background: var(--primary);
+      min-height: 46px;
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    #calculateBtn:hover {
+      background: var(--primary-hover);
+    }
+
+    #printBtn {
+      background: var(--charcoal);
+      margin-bottom: 0;
+      min-height: 42px;
+    }
+
+    #printBtn:hover {
+      background: var(--charcoal-hover);
+    }
+
+    .reset-btn {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 14px;
+      margin: 0;
+      background: #414247;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .reset-btn:hover {
+      background: #55565B;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: -4px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .option-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
+      padding: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    #policySection {
+      margin-top: 6px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    #policySection h4 {
+      margin: 0 0 10px;
+      color: var(--primary);
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    #policySection p {
+      margin: 8px 0;
+      line-height: 1.5;
+      font-size: 14px;
+    }
+
+    #policySection ul {
+      margin: 10px 0 0 18px;
+      padding: 0;
+    }
+
+    #policySection li {
+      margin: 8px 0;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    #policySection li::marker {
+      color: var(--primary);
+    }
+
+    hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 22px 0;
+    }
+
+    #resultsAnchor {
+      scroll-margin-top: 16px;
+    }
+
+    #months {
+      font-size: 18px;
+      margin: 12px 0 8px;
+    }
+
+    #tier {
+      font-size: 16px;
+      line-height: 1.45;
+      margin: 8px 0 14px;
+    }
+
+    #months:empty,
+    #tier:empty {
+      display: none;
+    }
+
+    .cost-box {
+      margin-top: 10px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 10px;
+      background: var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin: 8px 0;
+      font-size: 15px;
+    }
+
+    .cost-row.spaced {
+      margin-top: 18px;
+    }
+
+    .cost-value {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .cost-line {
+      border-top: 2px solid var(--charcoal);
+      margin: 16px 0 12px;
+    }
+
+    .cost-total {
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    #totalDueVal {
+      color: var(--primary);
+      font-size: 26px;
+      font-weight: 750;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    .back-to-top {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: auto;
+      padding: 10px 15px;
+      font-size: 14px;
+      border-radius: 999px;
+      background: var(--charcoal);
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      display: none;
+      z-index: 9999;
+    }
+
+    .back-to-top:hover {
+      background: var(--charcoal-hover);
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+        max-width: 100%;
+      }
+
+      .header {
+        padding: 16px 12px;
+        gap: 8px;
+      }
+
+      .header-title {
+        gap: 8px;
+      }
+
+      .header h2 {
+        font-size: 18px;
+      }
+
+      .battery-icon {
+        width: 28px;
+        height: 28px;
+      }
+
+      .input-panel,
+      .cost-box,
+      #policySection {
+        padding: 14px;
+      }
+
+      input {
+        font-size: 16px;
+        padding: 11px;
+      }
+
+      button {
+        font-size: 14px;
+        padding: 10px;
+      }
+
+      .reset-btn {
+        font-size: 13px;
+        padding: 7px 10px;
+      }
+
+      .cost-row {
+        font-size: 14px;
+      }
+
+      .cost-total {
+        font-size: 16px;
+      }
+
+      #totalDueVal {
+        font-size: 23px;
+      }
+
+      .footer-note {
+        font-size: 11px;
+      }
+
+      .back-to-top {
+        font-size: 13px;
+        padding: 9px 12px;
+      }
+    }
+
+    @media print {
+      button,
+      input,
+      label,
+      .option-row,
+      .input-panel {
+        display: none;
+      }
+
+      body {
+        max-width: 100%;
+        background: #FFFFFF;
+        color: #000000;
+      }
+
+      .header {
+        background: #FFFFFF;
+        color: #000000;
+        border: none;
+        padding: 0;
+      }
+
+      .battery-icon {
+        display: none;
+      }
+
+      #policySection,
+      .cost-box {
+        box-shadow: none;
+        border: 1px solid #CCCCCC;
+      }
+
+      #policySection h4,
+      #policySection li::marker,
+      #totalDueVal {
+        color: #000000;
+      }
+
+      .footer-note,
+      .back-to-top {
+        display: none !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
-
   <div class="header">
-
     <div class="header-title">
-
       <svg
         class="battery-icon"
         viewBox="0 0 24 24"
@@ -496,31 +456,18 @@
         stroke-linejoin="round"
         aria-hidden="true"
       >
-        <rect x="2" y="6" width="18" height="12" rx="2"/>
-        <path d="M22 10v4"/>
-        <path d="M11 8l-3 4h5l-3 4"/>
+        <rect x="2" y="6" width="18" height="12" rx="2" />
+        <path d="M22 10v4" />
+        <path d="M11 8l-3 4h5l-3 4" />
       </svg>
-
       <h2>Battery Proration Calculator</h2>
-
     </div>
 
-    <button
-      class="reset-btn"
-      type="button"
-      id="resetBtn"
-    >
-      Reset
-    </button>
-
+    <button class="reset-btn" type="button" id="resetBtn">Reset</button>
   </div>
 
   <div class="input-panel">
-
-    <label for="purchaseDate">
-      Original Purchase Date:
-    </label>
-
+    <label for="purchaseDate">Original Purchase Date:</label>
     <input
       id="purchaseDate"
       type="text"
@@ -530,10 +477,7 @@
       maxlength="10"
     />
 
-    <label for="replacementDate">
-      Replacement Date:
-    </label>
-
+    <label for="replacementDate">Replacement Date:</label>
     <input
       id="replacementDate"
       type="text"
@@ -543,10 +487,7 @@
       maxlength="10"
     />
 
-    <label for="batteryCost">
-      Battery Warranty Cost ($):
-    </label>
-
+    <label for="batteryCost">Battery Warranty Cost ($, optional):</label>
     <input
       id="batteryCost"
       type="number"
@@ -557,900 +498,421 @@
     />
 
     <div class="option-row">
-
-      <input
-        id="includeLabor"
-        type="checkbox"
-        checked
-      />
-
-      <label
-        for="includeLabor"
-        style="margin:0; font-weight:600;"
-      >
+      <input id="includeLabor" type="checkbox" checked />
+      <label for="includeLabor" style="margin: 0; font-weight: 600;">
         Include Install Labor
       </label>
-
     </div>
 
-    <button id="calculateBtn" type="button">
-      Calculate
-    </button>
-
-    <button id="printBtn" type="button">
-      Print
-    </button>
-
+    <button id="calculateBtn" type="button">Calculate</button>
+    <button id="printBtn" type="button">Print</button>
   </div>
-
-  <!-- Battery Proration Policy -->
 
   <div id="policySection">
-
     <h4>Battery Proration Policy</h4>
-
-    <p>
-      Proration is calculated by total days from original battery purchase divided by 30 days.
-    </p>
-
-    <p>
-      Installation cost is fixed at $37.50.
-    </p>
-
-    <p>
-      <strong>
-        This tool is designed to be used as a guide. Please verify all calculations before proceeding.
-      </strong>
-    </p>
-
+    <p>Proration is calculated by total days from original battery purchase divided by 30 days.</p>
+    <p>Installation cost is fixed at $37.50.</p>
+    <p><strong>This tool is designed to be used as a guide. Please verify all calculations before proceeding.</strong></p>
     <p><strong>Proration Tiers:</strong></p>
-
     <ul>
-
-      <li>
-        0–24 months: Free Replacement (0%)
-      </li>
-
-      <li>
-        25–32 months: 25% of Battery Cost (Customer Pay) + Battery Installation Labor
-      </li>
-
-      <li>
-        33–50 months: 50% of Battery Cost (Customer Pay) + Battery Installation Labor
-      </li>
-
-      <li>
-        51–84 months: 75% of Battery Cost (Customer Pay) + Battery Installation Labor
-      </li>
-
+      <li>0–24 months: Free Replacement (0%)</li>
+      <li>25–32 months: 25% of Battery Cost (Customer Pay) + Battery Installation Labor</li>
+      <li>33–50 months: 50% of Battery Cost (Customer Pay) + Battery Installation Labor</li>
+      <li>51–84 months: 75% of Battery Cost (Customer Pay) + Battery Installation Labor</li>
     </ul>
-
   </div>
 
-  <hr>
+  <hr />
 
   <div id="resultsAnchor"></div>
-
   <h3 id="months"></h3>
   <h3 id="tier"></h3>
 
-  <div
-    id="costBox"
-    class="cost-box"
-    style="display:none;"
-  >
-
+  <div id="costBox" class="cost-box" style="display: none;">
     <div class="cost-row">
-
       <div>Battery Cost</div>
-
-      <div
-        class="cost-value"
-        id="batteryCostVal"
-      >
-        $0.00
-      </div>
-
+      <div class="cost-value" id="batteryCostVal">$0.00</div>
     </div>
 
     <div class="cost-row spaced">
-
-      <div id="batteryDeductibleLabel">
-        Battery Deductible
-      </div>
-
-      <div
-        class="cost-value"
-        id="batteryDeductibleVal"
-      >
-        $0.00
-      </div>
-
+      <div id="batteryDeductibleLabel">Battery Deductible</div>
+      <div class="cost-value" id="batteryDeductibleVal">$0.00</div>
     </div>
 
     <div class="cost-row" id="laborRow">
-
       <div>Installation Labor</div>
-
-      <div
-        class="cost-value"
-        id="installLaborVal"
-      >
-        $0.00
-      </div>
-
+      <div class="cost-value" id="installLaborVal">$0.00</div>
     </div>
 
     <div class="cost-line"></div>
 
     <div class="cost-row cost-total">
-
       <div>TOTAL DUE</div>
-
-      <div
-        class="cost-value"
-        id="totalDueVal"
-      >
-        $0.00
-      </div>
-
+      <div class="cost-value" id="totalDueVal">$0.00</div>
     </div>
-
   </div>
 
   <div class="footer-note">
     Developed and designed by a service advisor, for service advisors on 3/1/2026. — Joshua Garcia
   </div>
 
-  <button
-    type="button"
-    id="backToTopBtn"
-    class="back-to-top"
-  >
-    Back to Top
-  </button>
-
-<script>
-(() => {
-
-  const INSTALL = 37.50;
-  const MS_PER_DAY = 86400000;
-
-  const $ = (id) => document.getElementById(id);
-
-  const purchaseEl = $("purchaseDate");
-  const replacementEl = $("replacementDate");
-  const costEl = $("batteryCost");
-  const includeLaborEl = $("includeLabor");
-
-  const monthsEl = $("months");
-  const tierEl = $("tier");
-  const costBoxEl = $("costBox");
-
-  const batteryCostValEl = $("batteryCostVal");
-  const batteryDeductibleLabelEl = $("batteryDeductibleLabel");
-  const batteryDeductibleValEl = $("batteryDeductibleVal");
-  const installLaborValEl = $("installLaborVal");
-  const totalDueValEl = $("totalDueVal");
-  const laborRowEl = $("laborRow");
-
-  const resultsAnchorEl = $("resultsAnchor");
-  const backToTopBtn = $("backToTopBtn");
-
-
-  function money(n){
-    return "$" + Number(n).toFixed(2);
-  }
-
-
-  /* Accept MM-DD-YY or MM-DD-YYYY */
-
-  function formatDateAsYouType(el){
-
-    const digits = (el.value || "")
-      .replace(/\D/g, "")
-      .slice(0, 8);
-
-    if (digits.length <= 2) {
-
-      el.value = digits;
-
-    } else if (digits.length <= 4) {
-
-      el.value =
-        digits.slice(0,2) +
-        "-" +
-        digits.slice(2);
-
-    } else {
-
-      el.value =
-        digits.slice(0,2) +
-        "-" +
-        digits.slice(2,4) +
-        "-" +
-        digits.slice(4);
-    }
-  }
-
-
-  /* Parse either 2-digit or 4-digit year */
-
-  function parseMMDDYYYY(text){
-
-    const s = String(text || "")
-      .replace(/\D/g, "");
-
-    if (s.length !== 6 && s.length !== 8) {
-      return null;
-    }
-
-    const mm = Number(s.slice(0,2));
-    const dd = Number(s.slice(2,4));
-
-    let yyyy;
-
-    if (s.length === 6) {
-
-      yyyy = 2000 + Number(s.slice(4,6));
-
-    } else {
-
-      yyyy = Number(s.slice(4,8));
-    }
-
-    const d = new Date(
-      yyyy,
-      mm - 1,
-      dd
-    );
-
-    if (
-      d.getFullYear() !== yyyy ||
-      d.getMonth() !== mm - 1 ||
-      d.getDate() !== dd
-    ) {
-      return null;
-    }
-
-    return d;
-  }
-
-
-  purchaseEl.addEventListener(
-    "input",
-    () => formatDateAsYouType(purchaseEl)
-  );
-
-  replacementEl.addEventListener(
-    "input",
-    () => formatDateAsYouType(replacementEl)
-  );
-
-
-  /* Battery cost sanitizing */
-
-  function sanitizeBatteryCost(raw){
-
-    let v = String(raw ?? "").trim();
-
-    v = v.replace(/[^\d.]/g, "");
-
-    const dot = v.indexOf(".");
-
-    if (dot !== -1) {
-
-      v =
-        v.slice(0, dot + 1) +
-        v.slice(dot + 1).replace(/\./g, "");
-    }
-
-    let [whole, frac = ""] = v.split(".");
-
-    whole = (whole || "").slice(0, 5);
-    frac = (frac || "").slice(0, 2);
-
-    return dot === -1
-      ? whole
-      : `${whole}.${frac}`;
-  }
-
-
-  costEl.addEventListener("input", (e) => {
-
-    const cleaned =
-      sanitizeBatteryCost(e.target.value);
-
-    if (cleaned !== e.target.value) {
-      e.target.value = cleaned;
-    }
-  });
-
-
-  costEl.addEventListener("blur", () => {
-
-    costEl.value =
-      sanitizeBatteryCost(costEl.value);
-
-    if (costEl.value === "") {
-      return;
-    }
-
-    const n = Number(costEl.value);
-
-    if (Number.isFinite(n)) {
-      costEl.value = n.toFixed(2);
-    }
-  });
-
-
-  /* 30-day month proration rounded up */
-
-  function prorationMonthsRoundedUp(
-    purchase,
-    replacement
-  ){
-
-    const diffMs =
-      replacement.getTime() -
-      purchase.getTime();
-
-    if (diffMs < 0) {
-      return null;
-    }
-
-    const days =
-      Math.floor(diffMs / MS_PER_DAY);
-
-    return Math.ceil(days / 30);
-  }
-
-
-  /* Smooth scroll to results */
-
-  function scrollToResults(){
-
-    requestAnimationFrame(() => {
-
-      resultsAnchorEl.scrollIntoView({
-        behavior:"smooth",
-        block:"start"
+  <button type="button" id="backToTopBtn" class="back-to-top">Back to Top</button>
+
+  <script>
+    (() => {
+      const INSTALL_CENTS = 3750;
+      const MS_PER_DAY = 86400000;
+      const $ = (id) => document.getElementById(id);
+
+      const purchaseEl = $("purchaseDate");
+      const replacementEl = $("replacementDate");
+      const costEl = $("batteryCost");
+      const includeLaborEl = $("includeLabor");
+
+      const monthsEl = $("months");
+      const tierEl = $("tier");
+      const costBoxEl = $("costBox");
+      const batteryCostValEl = $("batteryCostVal");
+      const batteryDeductibleLabelEl = $("batteryDeductibleLabel");
+      const batteryDeductibleValEl = $("batteryDeductibleVal");
+      const installLaborValEl = $("installLaborVal");
+      const totalDueValEl = $("totalDueVal");
+      const laborRowEl = $("laborRow");
+      const resultsAnchorEl = $("resultsAnchor");
+      const backToTopBtn = $("backToTopBtn");
+
+      function money(cents) {
+        return "$" + (cents / 100).toFixed(2);
+      }
+
+      function formatDateAsYouType(el) {
+        const digits = (el.value || "").replace(/\D/g, "").slice(0, 8);
+
+        if (digits.length <= 2) {
+          el.value = digits;
+        } else if (digits.length <= 4) {
+          el.value = digits.slice(0, 2) + "-" + digits.slice(2);
+        } else {
+          el.value = digits.slice(0, 2) + "-" + digits.slice(2, 4) + "-" + digits.slice(4);
+        }
+      }
+
+      function parseMMDDYYYY(text) {
+        const digits = String(text || "").replace(/\D/g, "");
+        if (digits.length !== 6 && digits.length !== 8) {
+          return null;
+        }
+
+        const month = Number(digits.slice(0, 2));
+        const day = Number(digits.slice(2, 4));
+        const year = digits.length === 6
+          ? 2000 + Number(digits.slice(4, 6))
+          : Number(digits.slice(4, 8));
+
+        // UTC midnight keeps calendar-day counts independent of daylight saving time.
+        const date = new Date(0);
+        date.setUTCFullYear(year, month - 1, day);
+
+        if (
+          date.getUTCFullYear() !== year ||
+          date.getUTCMonth() !== month - 1 ||
+          date.getUTCDate() !== day
+        ) {
+          return null;
+        }
+
+        return date;
+      }
+
+      purchaseEl.addEventListener("input", () => formatDateAsYouType(purchaseEl));
+      replacementEl.addEventListener("input", () => formatDateAsYouType(replacementEl));
+
+      function sanitizeBatteryCost(raw) {
+        let value = String(raw ?? "").trim().replace(/[^\d.]/g, "");
+        const dot = value.indexOf(".");
+
+        if (dot !== -1) {
+          value = value.slice(0, dot + 1) + value.slice(dot + 1).replace(/\./g, "");
+        }
+
+        const [whole, fraction = ""] = value.split(".");
+        return dot === -1
+          ? whole.slice(0, 5)
+          : `${whole.slice(0, 5)}.${fraction.slice(0, 2)}`;
+      }
+
+      costEl.addEventListener("input", (event) => {
+        const cleaned = sanitizeBatteryCost(event.target.value);
+        if (cleaned !== event.target.value) {
+          event.target.value = cleaned;
+        }
       });
 
-    });
-  }
-
-
-  /* Reset calculator */
-
-  function resetForm(){
-
-    purchaseEl.value = "";
-    replacementEl.value = "";
-    costEl.value = "";
-
-    includeLaborEl.checked = true;
-
-    monthsEl.innerText = "";
-    tierEl.innerText = "";
-
-    costBoxEl.style.display = "none";
-
-    batteryCostValEl.innerText = "$0.00";
-
-    batteryDeductibleLabelEl.innerText =
-      "Battery Deductible";
-
-    batteryDeductibleValEl.innerText =
-      "$0.00";
-
-    installLaborValEl.innerText =
-      "$0.00";
-
-    totalDueValEl.innerText =
-      "$0.00";
-
-    laborRowEl.style.display = "flex";
-  }
-
-
-  /* Coverage tier descriptions */
-
-  function getTierText(proratedMonths){
-
-    if (proratedMonths <= 24) {
-
-      return "Free Replacement (0%)";
-
-    } else if (proratedMonths <= 32) {
-
-      return "25% of Battery Cost (Customer Pay) + Battery Installation Labor";
-
-    } else if (proratedMonths <= 50) {
-
-      return "50% of Battery Cost (Customer Pay) + Battery Installation Labor";
-
-    } else if (proratedMonths <= 84) {
-
-      return "75% of Battery Cost (Customer Pay) + Battery Installation Labor";
-    }
-
-    return "Out of Warranty";
-  }
-
-
-  /* Calculate battery proration */
-
-  function calculate(){
-
-    costEl.value =
-      sanitizeBatteryCost(costEl.value);
-
-    if (
-      costEl.value !== "" &&
-      Number.isFinite(Number(costEl.value))
-    ) {
-
-      costEl.value =
-        Number(costEl.value).toFixed(2);
-    }
-
-    const purchase =
-      parseMMDDYYYY(purchaseEl.value);
-
-    const replacement =
-      parseMMDDYYYY(replacementEl.value);
-
-    const cost =
-      Number(costEl.value);
-
-    const includeLabor =
-      includeLaborEl.checked;
-
-
-    if (
-      !purchase ||
-      !replacement ||
-      !Number.isFinite(cost)
-    ) {
-
-      costBoxEl.style.display = "none";
-      monthsEl.innerText = "";
-      tierEl.innerText = "";
-
-      return;
-    }
-
-
-    const proratedMonths =
-      prorationMonthsRoundedUp(
-        purchase,
-        replacement
-      );
-
-
-    if (proratedMonths === null) {
-
-      costBoxEl.style.display = "none";
-
-      monthsEl.innerText =
-        "Please verify dates (replacement must be on/after purchase).";
-
-      tierEl.innerText = "";
-
-      scrollToResults();
-
-      return;
-    }
-
-
-    let tierPct;
-    let labor;
-
-
-    /*
-      0–24 months: Free replacement.
-      No battery deductible or customer-pay labor.
-      Labor checkbox is ignored.
-    */
-
-    if (proratedMonths <= 24) {
-
-      tierPct = 0;
-      labor = 0;
-
-    } else if (proratedMonths <= 32) {
-
-      tierPct = 25;
-      labor =
-        includeLabor ? INSTALL : 0;
-
-    } else if (proratedMonths <= 50) {
-
-      tierPct = 50;
-      labor =
-        includeLabor ? INSTALL : 0;
-
-    } else if (proratedMonths <= 84) {
-
-      tierPct = 75;
-      labor =
-        includeLabor ? INSTALL : 0;
-
-    } else {
-
-      monthsEl.innerText =
-        "Proration Months: " +
-        proratedMonths;
-
-      tierEl.innerText =
-        "Out of Warranty";
-
-      costBoxEl.style.display =
-        "none";
-
-      scrollToResults();
-
-      return;
-    }
-
-
-    const deductible =
-      cost * (tierPct / 100);
-
-    const totalDue =
-      deductible + labor;
-
-    const tierText =
-      getTierText(proratedMonths);
-
-
-    monthsEl.innerText =
-      "Proration Months: " +
-      proratedMonths;
-
-    tierEl.innerText =
-      "Coverage Tier: " +
-      tierText;
-
-
-    batteryDeductibleLabelEl.innerText =
-      "Battery Deductible (" +
-      tierPct +
-      "% of Battery Cost)";
-
-
-    batteryCostValEl.innerText =
-      money(cost);
-
-    batteryDeductibleValEl.innerText =
-      money(deductible);
-
-
-    /*
-      Hide labor for:
-      - Free replacement (0–24 months)
-      - Prorated tiers when labor is unchecked
-    */
-
-    if (labor > 0) {
-
-      laborRowEl.style.display =
-        "flex";
-
-      installLaborValEl.innerText =
-        money(labor);
-
-    } else {
-
-      laborRowEl.style.display =
-        "none";
-
-      installLaborValEl.innerText =
-        money(0);
-    }
-
-
-    totalDueValEl.innerText =
-      money(totalDue);
-
-    costBoxEl.style.display =
-      "block";
-
-    scrollToResults();
-  }
-
-
-  /* Print calculation and current policy */
-
-  function printResult(){
-
-    const purchase =
-      parseMMDDYYYY(purchaseEl.value);
-
-    const replacement =
-      parseMMDDYYYY(replacementEl.value);
-
-
-    if (!purchase || !replacement) {
-
-      alert(
-        "Please enter valid dates before printing."
-      );
-
-      return;
-    }
-
-
-    const pad2 = (n) =>
-      String(n).padStart(2, "0");
-
-
-    /* Print dates with full four-digit year */
-
-    const purchaseDate =
-      pad2(purchase.getMonth() + 1) +
-      "-" +
-      pad2(purchase.getDate()) +
-      "-" +
-      purchase.getFullYear();
-
-
-    const replacementDate =
-      pad2(replacement.getMonth() + 1) +
-      "-" +
-      pad2(replacement.getDate()) +
-      "-" +
-      replacement.getFullYear();
-
-
-    const monthsText =
-      monthsEl.innerText;
-
-    const tierText =
-      tierEl.innerText;
-
-    const costBoxVisible =
-      costBoxEl.style.display !== "none";
-
-    const policyHTML =
-      $("policySection").innerHTML;
-
-    const showLaborInPrint =
-      laborRowEl.style.display !== "none";
-
-
-    const w = window.open(
-      "",
-      "",
-      "height=750,width=900"
-    );
-
-
-    w.document.write(
-      "<html><head><title>Battery Proration Printout</title>"
-    );
-
-
-    w.document.write(
-      '<style>' +
-      'body{font-family:Arial,sans-serif;color:#000;background:#fff}' +
-      '.row{display:flex;justify-content:space-between;margin:6px 0}' +
-      '.line{border-top:2px solid #000;margin:10px 0 8px}' +
-      '.total{font-weight:700;font-size:18px}' +
-      '</style>'
-    );
-
-
-    w.document.write(
-      "</head><body>"
-    );
-
-
-    w.document.write(
-      "<h2>Battery Proration Calculation</h2>"
-    );
-
-
-    w.document.write(
-      "<p>Original Purchase Date: " +
-      purchaseDate +
-      "</p>"
-    );
-
-
-    w.document.write(
-      "<p>Replacement Date: " +
-      replacementDate +
-      "</p>"
-    );
-
-
-    if (monthsText) {
-
-      w.document.write(
-        "<p>" +
-        monthsText +
-        "</p>"
-      );
-    }
-
-
-    if (tierText) {
-
-      w.document.write(
-        "<p>" +
-        tierText +
-        "</p>"
-      );
-    }
-
-
-    if (costBoxVisible) {
-
-      w.document.write(
-        '<div style="border:1px solid #ddd;border-radius:6px;padding:12px;max-width:520px;">'
-      );
-
-
-      w.document.write(
-        '<div class="row">' +
-        '<div>Battery Cost</div>' +
-        '<div>' +
-        batteryCostValEl.innerText +
-        '</div>' +
-        '</div>'
-      );
-
-
-      w.document.write(
-        '<div class="row" style="margin-top:18px;">' +
-        '<div>' +
-        batteryDeductibleLabelEl.innerText +
-        '</div>' +
-        '<div>' +
-        batteryDeductibleValEl.innerText +
-        '</div>' +
-        '</div>'
-      );
-
-
-      if (showLaborInPrint) {
-
-        w.document.write(
-          '<div class="row">' +
-          '<div>Installation Labor</div>' +
-          '<div>' +
-          installLaborValEl.innerText +
-          '</div>' +
-          '</div>'
-        );
-      }
-
-
-      w.document.write(
-        '<div class="line"></div>'
-      );
-
-
-      w.document.write(
-        '<div class="row total">' +
-        '<div>TOTAL DUE</div>' +
-        '<div>' +
-        totalDueValEl.innerText +
-        '</div>' +
-        '</div>'
-      );
-
-
-      w.document.write(
-        "</div>"
-      );
-    }
-
-
-    w.document.write(
-      policyHTML
-    );
-
-
-    w.document.write(
-      "</body></html>"
-    );
-
-
-    w.document.close();
-    w.print();
-  }
-
-
-  /* Back to Top button visibility */
-
-  function updateBackToTopVisibility(){
-
-    backToTopBtn.style.display =
-      (window.scrollY > 250)
-        ? "block"
-        : "none";
-  }
-
-
-  window.addEventListener(
-    "scroll",
-    updateBackToTopVisibility,
-    { passive:true }
-  );
-
-
-  backToTopBtn.addEventListener(
-    "click",
-    () => {
-
-      window.scrollTo({
-        top:0,
-        behavior:"smooth"
+      costEl.addEventListener("blur", () => {
+        costEl.value = sanitizeBatteryCost(costEl.value);
+        if (costEl.value === "") {
+          return;
+        }
+
+        const amount = Number(costEl.value);
+        if (Number.isFinite(amount)) {
+          costEl.value = amount.toFixed(2);
+        }
       });
 
-    }
-  );
+      function prorationMonthsRoundedUp(purchase, replacement) {
+        const diffMs = replacement.getTime() - purchase.getTime();
+        if (diffMs < 0) {
+          return null;
+        }
 
-
-  $("resetBtn").addEventListener(
-    "click",
-    resetForm
-  );
-
-
-  $("calculateBtn").addEventListener(
-    "click",
-    calculate
-  );
-
-
-  $("printBtn").addEventListener(
-    "click",
-    printResult
-  );
-
-
-  /* Recalculate when labor checkbox changes */
-
-  includeLaborEl.addEventListener(
-    "change",
-    () => {
-
-      if (
-        costBoxEl.style.display !== "none" ||
-        monthsEl.innerText
-      ) {
-        calculate();
+        const days = diffMs / MS_PER_DAY;
+        return Math.ceil(days / 30);
       }
 
-    }
-  );
-
-
-  /* Enter key triggers calculation */
-
-  document.addEventListener(
-    "keydown",
-    (e) => {
-
-      if (e.key === "Enter") {
-
-        e.preventDefault();
-        calculate();
-
+      function scrollToResults() {
+        requestAnimationFrame(() => {
+          resultsAnchorEl.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
       }
 
-    }
-  );
+      function resetForm() {
+        purchaseEl.value = "";
+        replacementEl.value = "";
+        costEl.value = "";
+        includeLaborEl.checked = true;
 
+        monthsEl.innerText = "";
+        tierEl.innerText = "";
+        costBoxEl.style.display = "none";
+        batteryCostValEl.innerText = "$0.00";
+        batteryDeductibleLabelEl.innerText = "Battery Deductible";
+        batteryDeductibleValEl.innerText = "$0.00";
+        installLaborValEl.innerText = "$0.00";
+        totalDueValEl.innerText = "$0.00";
+        laborRowEl.style.display = "flex";
+      }
 
-  updateBackToTopVisibility();
+      function getTierText(proratedMonths) {
+        if (proratedMonths <= 24) {
+          return "Free Replacement (0%)";
+        } else if (proratedMonths <= 32) {
+          return "25% of Battery Cost (Customer Pay) + Battery Installation Labor";
+        } else if (proratedMonths <= 50) {
+          return "50% of Battery Cost (Customer Pay) + Battery Installation Labor";
+        } else if (proratedMonths <= 84) {
+          return "75% of Battery Cost (Customer Pay) + Battery Installation Labor";
+        }
 
-})();
-</script>
+        return "Out of Warranty";
+      }
 
+      function calculate({ scroll = true } = {}) {
+        costEl.value = sanitizeBatteryCost(costEl.value);
+        if (costEl.value !== "" && Number.isFinite(Number(costEl.value))) {
+          costEl.value = Number(costEl.value).toFixed(2);
+        }
+
+        const purchase = parseMMDDYYYY(purchaseEl.value);
+        const replacement = parseMMDDYYYY(replacementEl.value);
+        const costCents = /^\d+\.\d{2}$/.test(costEl.value)
+          ? Number(costEl.value.replace(".", ""))
+          : null;
+
+        if (!purchase || !replacement) {
+          costBoxEl.style.display = "none";
+          monthsEl.innerText = "";
+          tierEl.innerText = "";
+          return;
+        }
+
+        const proratedMonths = prorationMonthsRoundedUp(purchase, replacement);
+        if (proratedMonths === null) {
+          costBoxEl.style.display = "none";
+          monthsEl.innerText = "Please verify dates (replacement must be on/after purchase).";
+          tierEl.innerText = "";
+          scrollToResults();
+          return;
+        }
+
+        let tierPct;
+        let labor;
+
+        if (proratedMonths <= 24) {
+          tierPct = 0;
+          labor = 0;
+        } else if (proratedMonths <= 32) {
+          tierPct = 25;
+          labor = includeLaborEl.checked ? INSTALL_CENTS : 0;
+        } else if (proratedMonths <= 50) {
+          tierPct = 50;
+          labor = includeLaborEl.checked ? INSTALL_CENTS : 0;
+        } else if (proratedMonths <= 84) {
+          tierPct = 75;
+          labor = includeLaborEl.checked ? INSTALL_CENTS : 0;
+        } else {
+          monthsEl.innerText = "Proration Months: " + proratedMonths;
+          tierEl.innerText = "Out of Warranty";
+          costBoxEl.style.display = "none";
+          if (scroll) scrollToResults();
+          return { purchase, replacement, costCents };
+        }
+
+        monthsEl.innerText = "Proration Months: " + proratedMonths;
+        tierEl.innerText = "Coverage Tier: " + getTierText(proratedMonths);
+
+        // A blank cost produces a date-only result. An entered zero remains a price.
+        if (costCents === null) {
+          costBoxEl.style.display = "none";
+          if (scroll) scrollToResults();
+          return { purchase, replacement, costCents };
+        }
+
+        const deductible = Math.round(costCents * tierPct / 100);
+        const totalDue = deductible + labor;
+
+        batteryDeductibleLabelEl.innerText = `Battery Deductible (${tierPct}% of Battery Cost)`;
+        batteryCostValEl.innerText = money(costCents);
+        batteryDeductibleValEl.innerText = money(deductible);
+        laborRowEl.style.display = labor > 0 ? "flex" : "none";
+        installLaborValEl.innerText = money(labor);
+        totalDueValEl.innerText = money(totalDue);
+        costBoxEl.style.display = "block";
+
+        if (scroll) scrollToResults();
+        return { purchase, replacement, costCents };
+      }
+
+      function printResult() {
+        const result = calculate({ scroll: false });
+        if (!result) {
+          if (!parseMMDDYYYY(purchaseEl.value) || !parseMMDDYYYY(replacementEl.value)) {
+            alert("Please enter valid dates before printing.");
+          }
+          return;
+        }
+
+        const { purchase, replacement } = result;
+        const pad2 = (number) => String(number).padStart(2, "0");
+
+        const purchaseDate =
+          pad2(purchase.getUTCMonth() + 1) + "-" +
+          pad2(purchase.getUTCDate()) + "-" +
+          String(purchase.getUTCFullYear()).padStart(4, "0");
+
+        const replacementDate =
+          pad2(replacement.getUTCMonth() + 1) + "-" +
+          pad2(replacement.getUTCDate()) + "-" +
+          String(replacement.getUTCFullYear()).padStart(4, "0");
+
+        const monthsText = monthsEl.innerText;
+        const tierText = tierEl.innerText;
+        const costBoxVisible = costBoxEl.style.display !== "none";
+        const showLaborInPrint = laborRowEl.style.display !== "none";
+        const policyHTML = $("policySection").innerHTML;
+
+        const printWindow = window.open("", "", "height=750,width=900");
+        if (!printWindow) {
+          alert("Allow pop-ups for this site to print the calculation.");
+          return;
+        }
+
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <title>Battery Proration Printout</title>
+            <style>
+              body { font-family: Arial, sans-serif; color: #000; background: #fff; }
+              .row { display: flex; justify-content: space-between; margin: 6px 0; }
+              .line { border-top: 2px solid #000; margin: 10px 0 8px; }
+              .total { font-weight: 700; font-size: 18px; }
+            </style>
+          </head>
+          <body>
+            <h2>Battery Proration Calculation</h2>
+            <p>Original Purchase Date: ${purchaseDate}</p>
+            <p>Replacement Date: ${replacementDate}</p>
+        `);
+
+        if (monthsText) {
+          printWindow.document.write(`<p>${monthsText}</p>`);
+        }
+
+        if (tierText) {
+          printWindow.document.write(`<p>${tierText}</p>`);
+        }
+
+        if (costBoxVisible) {
+          printWindow.document.write(`
+            <div style="border: 1px solid #ddd; border-radius: 6px; padding: 12px; max-width: 520px;">
+              <div class="row">
+                <div>Battery Cost</div>
+                <div>${batteryCostValEl.innerText}</div>
+              </div>
+              <div class="row" style="margin-top: 18px;">
+                <div>${batteryDeductibleLabelEl.innerText}</div>
+                <div>${batteryDeductibleValEl.innerText}</div>
+              </div>
+          `);
+
+          if (showLaborInPrint) {
+            printWindow.document.write(`
+              <div class="row">
+                <div>Installation Labor</div>
+                <div>${installLaborValEl.innerText}</div>
+              </div>
+            `);
+          }
+
+          printWindow.document.write(`
+              <div class="line"></div>
+              <div class="row total">
+                <div>TOTAL DUE</div>
+                <div>${totalDueValEl.innerText}</div>
+              </div>
+            </div>
+          `);
+        }
+
+        if (result.costCents !== null) {
+          printWindow.document.write(policyHTML);
+        }
+
+        printWindow.document.write("</body></html>");
+        printWindow.document.close();
+        printWindow.print();
+      }
+
+      function updateBackToTopVisibility() {
+        backToTopBtn.style.display = window.scrollY > 250 ? "block" : "none";
+      }
+
+      window.addEventListener("scroll", updateBackToTopVisibility, { passive: true });
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      $("resetBtn").addEventListener("click", resetForm);
+      $("calculateBtn").addEventListener("click", () => calculate());
+      $("printBtn").addEventListener("click", printResult);
+
+      includeLaborEl.addEventListener("change", () => {
+        if (costBoxEl.style.display !== "none" || monthsEl.innerText) {
+          calculate();
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          calculate();
+        }
+      });
+
+      updateBackToTopVisibility();
+    })();
+  </script>
 </body>
 </html>
