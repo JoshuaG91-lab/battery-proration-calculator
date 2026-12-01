@@ -885,40 +885,11 @@
 
 
   function selectWarrantyPrice(price){
-
-  // Deselect if the same price is clicked again
-  if (selectedPreset === price) {
-
-    selectedPreset = null;
-    costEl.value = "";
-
-  } else {
-
-    selectedPreset = price;
-    costEl.value = Number(price).toFixed(2);
-
-  }
-
-  updatePresetSelection();
-  clearResults();
-
-}
-
-    selectedPreset = price;
-
-    costEl.value =
-      Number(price).toFixed(2);
-
+    selectedPreset = selectedPreset === price ? null : price;
+    costEl.value = selectedPreset === null ? "" : selectedPreset.toFixed(2);
     updatePresetSelection();
-
-    /*
-      Selecting a preset does not automatically
-      calculate or scroll to the results.
-    */
-
     clearResults();
   }
-
 
   function renderWarrantyPrices(){
 
