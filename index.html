@@ -7,7 +7,6 @@
 <title>Battery Proration Calculator</title>
 
 <style>
-
 :root {
   --red: #C8102E;
   --dark: #202124;
@@ -80,7 +79,7 @@ label {
   margin-top: 0;
 }
 
-/* Input fields and buttons */
+/* Inputs and buttons */
 
 input,
 button {
@@ -261,7 +260,7 @@ details ul {
   padding-left: 20px;
 }
 
-/* Warranty coverage status */
+/* Warranty status */
 
 .status {
   border-top: 4px solid var(--red);
@@ -627,7 +626,7 @@ input::-webkit-inner-spin-button {
 
   </section>
 
-  <!-- Collapsible warranty policy -->
+  <!-- Battery proration policy -->
 
   <details id="policySection">
 
@@ -695,8 +694,6 @@ input::-webkit-inner-spin-button {
       <h2 id="months"></h2>
 
       <p id="tier"></p>
-
-      <!-- Warranty progress bar -->
 
       <div class="track" id="track" role="img">
 
@@ -803,7 +800,7 @@ input::-webkit-inner-spin-button {
 
   <br>
 
-  Version 1.2.1
+  Version 1.2.2
 
 </footer>
 
@@ -1048,8 +1045,6 @@ input::-webkit-inner-spin-button {
     b.setAttribute('aria-pressed', 'false');
 
     b.addEventListener('click', () => {
-
-      /* Tap selected price again to deselect */
 
       if (selected === price) {
 
@@ -1373,7 +1368,7 @@ input::-webkit-inner-spin-button {
   }
 
 
-  /* Generate standardized calculation summary */
+  /* Generate calculation summary */
 
   function summary(x) {
 
@@ -1425,11 +1420,21 @@ input::-webkit-inner-spin-button {
   }
 
 
-  /* Copy calculation summary */
+  /*
+    COPY CALCULATION SUMMARY
+
+    Version 1.2.2:
+
+    Use the existing validated calculation.
+
+    Do not recalculate or rebuild the results.
+
+    Preserve the user's scroll position.
+  */
 
   $('copyBtn').onclick = async () => {
 
-    const x = calculate(false);
+    const x = current;
 
     if (!x) return;
 
@@ -1444,7 +1449,12 @@ input::-webkit-inner-spin-button {
 
     } catch {
 
-      /* Clipboard fallback */
+      /*
+        Clipboard fallback.
+
+        Keep the temporary text field inside
+        the viewport and prevent focus scrolling.
+      */
 
       const t = document.createElement('textarea');
 
@@ -1452,9 +1462,17 @@ input::-webkit-inner-spin-button {
 
       t.style.position = 'fixed';
 
-      t.style.left = '-9999px';
+      t.style.left = '0';
+
+      t.style.top = '0';
+
+      t.style.opacity = '0';
+
+      t.style.pointerEvents = 'none';
 
       document.body.append(t);
+
+      t.focus({ preventScroll: true });
 
       t.select();
 
@@ -1467,6 +1485,15 @@ input::-webkit-inner-spin-button {
       } catch {}
 
       t.remove();
+
+      /*
+        Restore focus without changing
+        the user's scroll position.
+      */
+
+      $('copyBtn').focus({
+        preventScroll: true
+      });
 
       $('copyFeedback').textContent =
         ok
@@ -1488,11 +1515,20 @@ input::-webkit-inner-spin-button {
   };
 
 
-  /* Print customer-facing warranty calculation */
+  /*
+    PRINT CALCULATION
+
+    Version 1.2.2:
+
+    Reuse the current validated calculation
+    when available.
+
+    Calculate only when necessary.
+  */
 
   $('printBtn').onclick = () => {
 
-    const x = calculate(false);
+    const x = current || calculate(false);
 
     if (!x) return;
 
@@ -1591,12 +1627,7 @@ input::-webkit-inner-spin-button {
     `;
 
 
-    /*
-      Enhanced warranty contribution breakdown.
-
-      This information appears exclusively
-      on the generated printout.
-    */
+    /* Enhanced print-only cost breakdown */
 
     if (x.total !== null) {
 
@@ -1655,8 +1686,8 @@ input::-webkit-inner-spin-button {
 
 
     /*
-      Always include the policy in the generated
-      printout, even when collapsed on screen.
+      Always include the policy in the printout,
+      even when collapsed on screen.
     */
 
     html +=
@@ -1703,7 +1734,7 @@ input::-webkit-inner-spin-button {
   };
 
 
-  /* Recalculate when installation selection changes */
+  /* Recalculate when installation changes */
 
   labor.onchange = () => {
 
