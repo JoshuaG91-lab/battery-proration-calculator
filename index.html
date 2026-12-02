@@ -1,8 +1,8 @@
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Battery Proration Calculator</title>
 
@@ -187,7 +187,7 @@ header button {
   content: '✓ ';
 }
 
-/* Installation labor */
+/* Battery installation checkbox */
 
 .labor {
   display: flex;
@@ -377,14 +377,25 @@ footer {
   line-height: 1.5;
 }
 
-/* Back to Top */
+/* Compact Back to Top button */
 
 #back {
   position: fixed;
-  bottom: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   right: 16px;
-  border-radius: 999px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
   box-shadow: 0 4px 12px #0003;
+  z-index: 10;
+}
+
+#back svg {
+  width: 22px;
+  height: 22px;
 }
 
 #results {
@@ -444,6 +455,7 @@ input::-webkit-inner-spin-button {
   .total span:last-child {
     font-size: 23px;
   }
+
 }
 
 /* Printer-friendly styling */
@@ -467,6 +479,7 @@ input::-webkit-inner-spin-button {
   .cost-box {
     box-shadow: none;
   }
+
 }
 
 </style>
@@ -592,7 +605,7 @@ input::-webkit-inner-spin-button {
         checked
       >
 
-      Include Install Labor
+      Include Battery Installation
 
     </label>
 
@@ -631,7 +644,7 @@ input::-webkit-inner-spin-button {
       </p>
 
       <p>
-        Installation labor is fixed at $37.50.
+        Battery installation is fixed at $37.50.
       </p>
 
       <p>
@@ -654,17 +667,17 @@ input::-webkit-inner-spin-button {
 
         <li>
           25–32 months: 25% of Battery Cost
-          (Customer Pay) + Battery Installation Labor
+          (Customer Pay) + Battery Installation
         </li>
 
         <li>
           33–50 months: 50% of Battery Cost
-          (Customer Pay) + Battery Installation Labor
+          (Customer Pay) + Battery Installation
         </li>
 
         <li>
           51–84 months: 75% of Battery Cost
-          (Customer Pay) + Battery Installation Labor
+          (Customer Pay) + Battery Installation
         </li>
 
       </ul>
@@ -753,7 +766,7 @@ input::-webkit-inner-spin-button {
 
       <div class="row" id="laborRow">
 
-        <span>Installation Labor</span>
+        <span>Battery Installation</span>
 
         <span id="laborVal"></span>
 
@@ -790,12 +803,32 @@ input::-webkit-inner-spin-button {
 
   <br>
 
-  Version 1.2.0
+  Version 1.2.1
 
 </footer>
 
-<button id="back" hidden type="button">
-  Back to Top
+<!-- Compact circular Back to Top button -->
+
+<button
+  id="back"
+  hidden
+  type="button"
+  aria-label="Back to Top"
+  title="Back to Top"
+>
+
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M12 20V4M5 11l7-7 7 7"/>
+  </svg>
+
 </button>
 
 <script>
@@ -954,6 +987,8 @@ input::-webkit-inner-spin-button {
     $('costBox').hidden = true;
 
     $('copyFeedback').textContent = '';
+
+    updateBack();
 
   }
 
@@ -1220,7 +1255,7 @@ input::-webkit-inner-spin-button {
         ? 'Out of Warranty'
         : pct === 0
           ? 'Free Replacement (0%)'
-          : `${pct}% of Battery Cost (Customer Pay) + Battery Installation Labor`;
+          : `${pct}% of Battery Cost (Customer Pay) + Battery Installation`;
 
 
     /* Calculate in cents */
@@ -1331,6 +1366,8 @@ input::-webkit-inner-spin-button {
 
     }
 
+    updateBack();
+
     return current;
 
   }
@@ -1370,7 +1407,7 @@ input::-webkit-inner-spin-button {
       if (x.install) {
 
         lines.push(
-          'Installation Labor: ' +
+          'Battery Installation: ' +
           money(x.install)
         );
 
@@ -1488,7 +1525,7 @@ input::-webkit-inner-spin-button {
 
     let html = `
 
-      <!DOCTYPE html>
+      <!doctype html>
 
       <html>
 
@@ -1568,12 +1605,12 @@ input::-webkit-inner-spin-button {
         <div class="box">
 
           ${row(
-            'Warranty Coverage (battery)',
+            'Warranty Coverage',
             (100 - x.pct) + '%'
           )}
 
           ${row(
-            'Customer Responsibility (battery)',
+            'Customer Responsibility',
             x.pct + '%'
           )}
 
@@ -1595,7 +1632,7 @@ input::-webkit-inner-spin-button {
           ${
             x.install
               ? row(
-                  'Installation Labor',
+                  'Battery Installation',
                   money(x.install)
                 )
               : ''
@@ -1666,7 +1703,7 @@ input::-webkit-inner-spin-button {
   };
 
 
-  /* Recalculate when labor selection changes */
+  /* Recalculate when installation selection changes */
 
   labor.onchange = () => {
 
@@ -1697,23 +1734,90 @@ input::-webkit-inner-spin-button {
   });
 
 
-  /* Back to Top visibility */
+  /*
+    BACK TO TOP VISIBILITY
+
+    Hide near the top of the page.
+
+    Hide whenever the floating button would
+    overlap the cost breakdown or copy button.
+
+    Maintain an additional 8px clearance.
+  */
+
+  function updateBack() {
+
+    const b = $('back');
+
+    if (window.scrollY <= 250) {
+
+      b.hidden = true;
+
+      return;
+
+    }
+
+    b.hidden = false;
+
+    const a = b.getBoundingClientRect();
+
+    b.hidden = ['costBox', 'copyBtn'].some(id => {
+
+      const el = $(id);
+
+      if (!el.getClientRects().length) {
+
+        return false;
+
+      }
+
+      const q = el.getBoundingClientRect();
+
+      return (
+
+        a.left < q.right + 8 &&
+
+        a.right > q.left - 8 &&
+
+        a.top < q.bottom + 8 &&
+
+        a.bottom > q.top - 8
+
+      );
+
+    });
+
+  }
+
+
+  /* Monitor scrolling and layout changes */
 
   window.addEventListener(
 
     'scroll',
 
-    () => {
-
-      $('back').hidden =
-        window.scrollY <= 250;
-
-    },
+    updateBack,
 
     { passive: true }
 
   );
 
+
+  window.addEventListener(
+
+    'resize',
+
+    updateBack
+
+  );
+
+
+  new ResizeObserver(updateBack)
+
+    .observe(document.body);
+
+
+  /* Smoothly return to top */
 
   $('back').onclick = () => {
 
@@ -1726,6 +1830,11 @@ input::-webkit-inner-spin-button {
     });
 
   };
+
+
+  /* Initialize navigation button */
+
+  updateBack();
 
 })();
 
